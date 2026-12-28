@@ -6,16 +6,20 @@ import hashlib
 import mimetypes
 import os
 import shutil
-import subprocess
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import BinaryIO, Dict, List, Optional, Tuple, Union
-import magic
+from typing import Any, Dict, List, Optional, Union
+
+try:
+    import magic
+except ImportError:
+    magic = None
 
 from quantum.core.db import execute, execute_one, execute_write, transaction
-from quantum.core.ids import new_loot_id, content_hash, file_hash
-from quantum.core.env import LOOT_DIR, QCLI_DIR
+from quantum.core.ids import new_loot_id, file_hash
+from quantum.core.env import LOOT_DIR
 from quantum.core.grayfish import GRAYFISH
 
 # Initialize MIME types
@@ -441,7 +445,3 @@ def get_loot_stats(device_id: Optional[str] = None) -> Dict[str, Any]:
         stats["total_size"] += r["total_size"] or 0
 
     return stats
-
-
-import time
-from typing import Any, Dict, List, Optional, Union

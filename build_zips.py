@@ -15,6 +15,7 @@ sources = {
 }
 
 for out_path, src_dir in sources.items():
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
     if not os.path.exists(out_path):
         if not os.path.exists(src_dir) or not os.path.isdir(src_dir):
             # Create a placeholder zip with README

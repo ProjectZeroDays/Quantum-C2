@@ -3,12 +3,12 @@
 # Runs in a clean VM/container; produces packaging/dist/*.deb for next release.
 set -euo pipefail
 PKG=quantum-cli
-VER=$(python -c "import sys; print(open('src/quantum/version.py').read().split('=')[1].strip() if __import__('os').path.exists('src/quantum/version.py') else '4.6.5')" 2>/dev/null || echo "4.6.5")
+VER=${VER:-$(python3 -c "import sys; sys.path.insert(0, 'src'); from quantum.core.env import __version__; print(__version__)" 2>/dev/null || echo "4.6.5")}
 ARCH=$(dpkg --print-architecture 2>/dev/null || echo "amd64")
 BUILD=packaging/deb
 mkdir -p ${BUILD}/${PKG}-${VER}/DEBIAN ${BUILD}/${PKG}-${VER}/usr/bin ${BUILD}/${PKG}-${VER}/usr/lib/${PKG} ${BUILD}/${PKG}-${VER}/usr/share/applications
 # Copy package source and CLI entry point
-cp -r src/quantum ${BUILD}/${PKG}-${VER}/usr/lib/${PKG}/python
+cp -r src ${BUILD}/${PKG}-${VER}/usr/lib/${PKG}/
 cp quantum_cli.py ${BUILD}/${PKG}-${VER}/usr/lib/${PKG}/
 # Executable wrapper
 cat > ${BUILD}/${PKG}-${VER}/usr/bin/quantum-cli << 'WRAPPER'

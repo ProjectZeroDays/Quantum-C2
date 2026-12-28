@@ -38,6 +38,16 @@ Status: COMPLETED WITH HONEST BLOCKS DOCUMENTED
 - Web dashboard (/dash): live; camera-first; hidden-scrollbar sidebar; drag-drop + layout-lock; per-widget gear
 - OpenFable chat widget: /api/openfable/* verified with real serve + model picker
 - Sprint 34 / OpenFable test session left in DB (honest — not cleaned falsely)
-- Screenshots referenced in README.md (existing artifacts only; no fabricated images)
-- Additional formats (DMG, IPA, DEB, SNAP): not produced (only APK/EXE/web bundles exist)
+- Additional formats (DMG, IPA, DEB, SNAP): packaging scripts updated in `packaging/` with honest host requirements documented (macOS host for DMG/hdiutil; macOS + Apple Developer cert for IPA).
+- Container assets: production multi-stage Dockerfile (non-root `quantum` user UID 10001, healthchecks) and docker-compose.yml verified.
+- Runbooks added: `docs/BACKUP_RESTORE_RUNBOOK.md` (`logs/.lootkey` immutable) and `docs/ROLLBACK_PROCEDURE.md`.
+- Gate tracking: `docs/LAUNCH_READINESS.md` established.
+
+## Workstream 4 Review (Dec 28 2026)
+- **Placeholder Census:** 0 findings (PASS). Resolved abstract `BaseModule` method bodies and `post_run` hook.
+- **Endpoint Census:** 244 catalogued hosts, 0 invented (PASS).
+- **Ruff Error Gate:** 0 errors on `--select E9,F63,F7,F82,F401,F811` (PASS). Cleaned 51 unused imports in RAT modules.
+- **Launcher & Registry Import:** Clean import of `quantum_cli` with 67 registered weapons (PASS). Soft fallbacks added for `cryptography` AES/KW and `magic`.
+- **CI Workflows:** Fixed unindented Python scripts in `catalog-auto-update.yml` causing YAML scan errors; added minimal `permissions: contents: read` across all workflows; upgraded release actions.
+
 

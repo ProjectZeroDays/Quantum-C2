@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import importlib
 import os
-from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from quantum.rat.modules.base import Module, ModuleResult
@@ -18,8 +17,6 @@ class ModuleRegistry:
 
     def _load_all(self):
         """Auto-import all lane modules."""
-        import os
-        import sys
         lanes_dir = os.path.dirname(__file__) + '/lanes'
         for fname in sorted(os.listdir(lanes_dir)):
             if fname.endswith('_full.py') and not fname.startswith('__'):

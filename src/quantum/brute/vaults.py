@@ -51,8 +51,53 @@ import subprocess
 import tempfile
 import time
 import zlib
+try:
+    from Crypto.Cipher import AES
+except ImportError:
+    try:
+        from cryptography.hazmat.primitives.ciphers import (
+            Cipher as _Cipher, algorithms as _algorithms, modes as _modes
+        )
+        from cryptography.hazmat.primitives.keywrap import (
+            aes_key_unwrap as _aes_key_unwrap, InvalidUnwrap as _InvalidUnwrap
+        )
 
-from Crypto.Cipher import AES
+        class _CryptoECB:
+            def __init__(self, key):
+                self._cipher = _Cipher(_algorithms.AES(key), _modes.ECB())
+
+            def encrypt(self, data):
+                return self._cipher.encryptor().update(data) + self._cipher.encryptor().finalize()
+
+            def decrypt(self, data):
+                return self._cipher.decryptor().update(data) + self._cipher.decryptor().finalize()
+
+        class _CryptoKW:
+            def __init__(self, key):
+                self._key = key
+
+            def unseal(self, data):
+                try:
+                    return _aes_key_unwrap(self._key, data)
+                except _InvalidUnwrap as exc:
+                    raise ValueError("AES-KW integrity check failed") from exc
+
+        class _AESCompat:
+            MODE_ECB = 1
+            MODE_KW = 2
+
+            @staticmethod
+            def new(key, mode):
+                if mode == _AESCompat.MODE_ECB:
+                    return _CryptoECB(key)
+                elif mode == _AESCompat.MODE_KW:
+                    return _CryptoKW(key)
+                raise ValueError(f"Unsupported AES mode: {mode}")
+
+        AES = _AESCompat
+    except ImportError:
+        AES = None
+
 from quantum.core.logging import log
 
 # ------------------------------------------------------------------ XTS

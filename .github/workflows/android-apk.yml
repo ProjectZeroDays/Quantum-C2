@@ -67,7 +67,7 @@ jobs:
              "release/${GITHUB_REF_NAME}/"
           ls -la "release/${GITHUB_REF_NAME}"
       - name: Upload release assets
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           name: "QUANTUM-CLI ${{ github.ref_name }}"
           generate_release_notes: true

@@ -2,17 +2,20 @@
 # build-dmg.sh — Generate .dmg for macOS (Apple Silicon + Intel universal)
 # Uses hdiutil / dmgbuild; produces packaging/dist/*.dmg for release bundle.
 set -euo pipefail
-VER=4.6.5
+VER=${VER:-$(python3 -c "import sys; sys.path.insert(0, 'src'); from quantum.core.env import __version__; print(__version__)" 2>/dev/null || echo "4.6.5")}
 PKG=quantum-cli
 BUILD=packaging/dmg
 DIST=packaging/dist
 mkdir -p ${BUILD}/staging/app ${DIST}
 # Stage macOS bundle
-cp -r src/quantum ${BUILD}/staging/app/Contents/Resources/python/
+mkdir -p ${BUILD}/staging/app/Contents/Resources ${BUILD}/staging/app/Contents/MacOS
+cp -r src ${BUILD}/staging/app/Contents/Resources/
 cp quantum_cli.py ${BUILD}/staging/app/Contents/MacOS/
 cat > ${BUILD}/staging/app/Contents/MacOS/quantum-cli << 'WRAPPER'
 #!/bin/sh
-exec /usr/bin/python3 /Contents/Resources/python/quantum_cli.py "$@"
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+export PYTHONPATH="$DIR/Resources/src:$PYTHONPATH"
+exec /usr/bin/python3 "$DIR/MacOS/quantum_cli.py" "$@"
 WRAPPER
 chmod +x ${BUILD}/staging/app/Contents/MacOS/quantum-cli
 # Info.plist

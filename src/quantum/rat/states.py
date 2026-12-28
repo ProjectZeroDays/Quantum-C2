@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import Dict, Set
+from typing import Set
 
 from quantum.core.state import DeviceState, VALID_TRANSITIONS
 

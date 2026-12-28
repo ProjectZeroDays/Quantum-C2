@@ -117,14 +117,15 @@ Single maintainer, best-effort, no SLA. CI is currently red on `main`.
 
 | Target | Status |
 | --- | --- |
-| Windows | **Ships** — PyInstaller EXE, verified build |
+| Windows | **Ships** — PyInstaller EXE (`quantum_cli.spec`), verified build |
 | Linux / Kali | **Ships** — primary development target |
-| Android | **Ships** — APK built in CI, operator app |
-| macOS | **Build script only** — `build/mac/build-dmg.sh`, no `.dmg` committed |
-| iOS | **Target only** — `.ipa` needs an Apple toolchain, not produced |
-| `.deb` / `.snap` | **Not produced** — scripts exist in `build/deb/`, `build/snap/` |
+| Docker | **Ships** — non-root container (`Dockerfile`, `docker-compose.yml`) with healthcheck |
+| Android | **Ships** — APK built in CI (`android-apk.yml`), operator app |
+| macOS | **Build script only** — `packaging/build-dmg.sh`, requires macOS host (`hdiutil`) |
+| iOS | **Staging only** — `packaging/build-ipa.sh`, requires macOS + Apple Developer cert |
+| `.deb` / `.snap` | **Packaging scripts** — `packaging/build-deb.sh`, `packaging/snapcraft.yaml` |
 
-macOS and iOS are marked honestly rather than claimed. If you need either, the scripts are the starting point, not a download.
+macOS and iOS are marked honestly rather than claimed. If you need either, the scripts are the starting point, not a download. Production readiness gates are tracked in [docs/LAUNCH_READINESS.md](docs/LAUNCH_READINESS.md).
 
 ---
 
@@ -178,28 +179,25 @@ No arguments means fully autonomous. The Overlord starts the C2 on `:8443`, swee
 
 ## Configuration
 
-Configuration is environment-driven. Copy the shape below into `.env` in the repo root; it is read at startup.
+Configuration is environment-driven. See [.env.example](.env.example) for all supported configuration options and safe offline defaults. To get started, copy the template into `.env`:
 
 ```bash
-# AI planning (optional — omit entirely for QBrain deterministic mode)
-ABLITERATION_KEY=your-key-here
-
-# Pin a model instead of using adaptive selection
-QCLI_PINNED_MODEL=model-id
-
-# Force deterministic mode without passing --no-ai
-QCLI_NO_AI=1
+cp .env.example .env
 ```
 
-| Variable | Effect |
-| --- | --- |
-| `ABLITERATION_KEY` | Enables AI planning via Abliterated.ai. Without it, QBrain decides. |
-| `QCLI_PINNED_MODEL` | Locks the AI model. Overridden by `--model`. |
-| `QCLI_NO_AI` | Same as `--no-ai` — no prompts, no model downloads, no provider calls. |
+Key environment variables:
 
-Provider presets and key status are listed with `python quantum_cli.py providers`. Supported presets: abliteration, openrouter, venice, agnes, opencode.
+| Variable | Effect | Default |
+| --- | --- | --- |
+| `QCLI_NO_AI` | Fully deterministic mode (QBrain planner). No AI prompts, downloads, or external calls. | `1` |
+| `QCLI_DOMAIN` | Target domain or listener IP address for C2 payload callbacks. | `127.0.0.1` |
+| `QCLI_PINNED_MODEL` | Locks the AI model when `QCLI_NO_AI=0`. Overridden by `--model`. | *None* |
+| `ADB_PATH` | Explicit path to `adb` binary. If unset, searches `PATH`. | *Auto* |
+| `SHODAN_API_KEY` | Optional API key for Shodan camera and IoT discovery. | *None* |
 
-With no key and no AI, everything still works — QBrain is a deterministic planner, not a degraded mode.
+Provider presets and key status are listed with `python quantum_cli.py providers`.
+
+With no key and no AI, everything still works — QBrain is a deterministic planner, not a degraded mode. Enterprise runbooks are available in [docs/BACKUP_RESTORE_RUNBOOK.md](docs/BACKUP_RESTORE_RUNBOOK.md) and [docs/ROLLBACK_PROCEDURE.md](docs/ROLLBACK_PROCEDURE.md).
 
 ---
 

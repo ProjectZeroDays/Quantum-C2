@@ -1,0 +1,52 @@
+services:
+  quantum-c2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: projectzerodays/quantum-c2:latest
+    container_name: quantum-c2
+    restart: unless-stopped
+    user: "10001:10001"
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - QCLI_NO_AI=1
+      - C2_HOST=0.0.0.0
+      - C2_PORT=8080
+    volumes:
+      # Persistent loot directory (sealed .gfy and captured artifacts)
+      - quantum_loot:/app/loot
+      # Persistent operational logs and decisions
+      - quantum_logs:/app/logs
+      # Temporary storage
+      - type: tmpfs
+        target: /tmp
+        tmpfs:
+          size: 67108864 # 64MB
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import quantum_cli; assert len(quantum_cli.ZERO_DAY_REGISTRY) >= 25"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  quantum_loot:
+    driver: local
+  quantum_logs:
+    driver: local

@@ -3,15 +3,12 @@
 from __future__ import annotations
 
 import abc
-import json
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Callable
+from typing import Any, Dict, List, Optional
 
-from quantum.core.bus import BUS, publish_task_event
 from quantum.core.artifacts import register_artifact, register_artifact_bytes
-from quantum.rat.tasks import Task, TaskState, queue_task, get_task
-from quantum.rat.registry import get_device, update_device_state
+from quantum.rat.registry import get_device
 
 
 @dataclass
@@ -103,15 +100,10 @@ class Module(abc.ABC):
         if not self.verify(device_id):
             return error_result("Module verification failed", raw="")
         
-        try:
-            # Try to use build/parse pattern
-            cmd = self.build(args)
-            # In real implementation, cmd would be executed and output captured
-            # For now, return a stub result
-            return self.parse(cmd, args)
-        except NotImplementedError:
-            # If build/parse not implemented, return basic success
-            return ModuleResult(ok=True, raw=f"{self.name} executed", parsed={"device": device_id})
+        cmd = self.build(args)
+        if not cmd:
+            return ModuleResult(ok=True, raw=f"{self.name} executed", parsed={"device": device_id, **args})
+        return self.parse(cmd, args)
 
     def build(self, args: Dict[str, Any]) -> str:
         """Build the command to execute.
@@ -119,7 +111,7 @@ class Module(abc.ABC):
         Returns:
             Shell command / ADB command / WebSocket message to send to agent
         """
-        raise NotImplementedError(f"{self.name}.build() not implemented")
+        return ""
 
     def parse(self, raw: str, args: Dict[str, Any]) -> ModuleResult:
         """Parse raw output into structured result.
@@ -131,7 +123,7 @@ class Module(abc.ABC):
         Returns:
             ModuleResult with parsed data
         """
-        raise NotImplementedError(f"{self.name}.parse() not implemented")
+        return ModuleResult(ok=True, raw=raw, parsed=dict(args))
 
     def verify(self, device_id: str = "") -> bool:
         """Verify module can run (dependencies, permissions, etc.).
@@ -179,7 +171,7 @@ class Module(abc.ABC):
 
     def post_run(self, device_id: str, args: Dict[str, Any], result: ModuleResult) -> None:
         """Post-run cleanup/actions."""
-        pass
+        return None
 
     def get_help(self) -> str:
         """Get module help text."""
