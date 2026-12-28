@@ -7,14 +7,14 @@ import time
 import threading
 from dataclasses import dataclass, field, asdict
 from enum import Enum
-from typing import Any, Dict, List, Optional, Callable
+from typing import Any, Dict, List, Optional
 from queue import Queue, Empty, Full
 
-from quantum.core.db import execute, execute_one, execute_write, transaction, get_conn
-from quantum.core.ids import new_task_id, new_event_id, correlation_id
-from quantum.core.bus import BUS, publish_task_event, publish_device_event
-from quantum.core.state import DeviceState, STATE_MACHINE
-from quantum.rat.registry import get_device, update_device_state
+from quantum.core.db import execute, execute_one, transaction
+from quantum.core.ids import new_task_id, correlation_id
+from quantum.core.bus import publish_task_event
+from quantum.core.state import DeviceState
+from quantum.rat.registry import get_device
 
 
 class TaskState(str, Enum):

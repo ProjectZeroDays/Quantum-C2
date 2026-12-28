@@ -4,7 +4,6 @@ Real FIFO task queue with task_id, state, started, stdout, stderr, exit_code, ar
 """
 from __future__ import annotations
 
-import json
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime

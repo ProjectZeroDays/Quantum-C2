@@ -7,9 +7,9 @@ import time
 from dataclasses import dataclass, field, asdict
 from typing import Any, Dict, List, Optional
 
-from quantum.core.db import execute, execute_one, execute_write, transaction
-from quantum.core.ids import new_device_id, correlation_id
-from quantum.core.bus import BUS, publish_device_event
+from quantum.core.db import execute, execute_one, transaction
+from quantum.core.ids import new_device_id
+from quantum.core.bus import publish_device_event
 from quantum.core.state import DeviceState, STATE_MACHINE
 
 

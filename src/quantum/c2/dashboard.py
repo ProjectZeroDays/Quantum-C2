@@ -4,16 +4,13 @@ Implements the core /api/v1 endpoints for the RAT dashboard.
 """
 from __future__ import annotations
 
-import json
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
-from quantum.core.bus import get_bus, publish
-from quantum.core.telemetry import get_telemetry_store, TelemetrySample
-from quantum.core.tasks import get_task_queue, Task, TaskResult
+from quantum.core.bus import get_bus
+from quantum.core.telemetry import get_telemetry_store
 from quantum.control.registry import (
-    DeviceRegistry, DeviceState, DeviceCapabilities, DeviceCapabilities
+    DeviceRegistry
 )
-from quantum.core.logging import log
 
 
 # Global instances

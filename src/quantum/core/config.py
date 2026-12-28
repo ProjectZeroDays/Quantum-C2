@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import json
-import os
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
-from quantum.core.db import execute, execute_one, execute_write, transaction, get_conn
+from quantum.core.db import execute, transaction
 from quantum.core.env import QCLI_DIR
 
 

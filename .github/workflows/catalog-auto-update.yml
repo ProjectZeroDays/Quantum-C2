@@ -74,12 +74,12 @@ jobs:
       - name: Sync Exploit-DB (exploits + GHDB + shellcodes)
         run: |
           python -c "
-import sys
-sys.path.insert(0, 'src')
-from quantum.catalog.exploitdb import sync
-result = sync(timeout=300)
-print('Exploit-DB sync:', result)
-"
+          import sys
+          sys.path.insert(0, 'src')
+          from quantum.catalog.exploitdb import sync
+          result = sync(timeout=300)
+          print('Exploit-DB sync:', result)
+          "
         env:
           HOME: ${{ runner.temp }}
 
@@ -91,12 +91,12 @@ print('Exploit-DB sync:', result)
       - name: Sync PayloadsAllTheThings
         run: |
           python -c "
-import sys
-sys.path.insert(0, 'src')
-from quantum.catalog.payloads_all import sync
-result = sync(timeout=300)
-print('PayloadsAllTheThings sync:', result)
-"
+          import sys
+          sys.path.insert(0, 'src')
+          from quantum.catalog.payloads_all import sync
+          result = sync(timeout=300)
+          print('PayloadsAllTheThings sync:', result)
+          "
         env:
           HOME: ${{ runner.temp }}
 

@@ -1,8 +1,7 @@
 """Minimal /api/v1/devices endpoint — verified against registry."""
 from __future__ import annotations
 from flask import Blueprint, jsonify, request
-from quantum.rat.registry import list_devices, get_device, create_device, get_device_summary
-from quantum.core.db import init_db
+from quantum.rat.registry import list_devices, get_device, create_device
 
 bp = Blueprint("devices_api", __name__, url_prefix="/api/v1")
 

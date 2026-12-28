@@ -1,7 +1,6 @@
 """Telemetry collector + ring buffer — Phase 1 minimal."""
 from __future__ import annotations
 from collections import deque
-from typing import Dict, List
 import time
 
 class TelemetryRing:

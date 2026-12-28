@@ -7,9 +7,9 @@ from enum import Enum
 from typing import Dict, List, Optional, Set
 import time
 
-from quantum.core.db import execute, execute_one, execute_write, transaction
-from quantum.core.ids import new_device_id, correlation_id
-from quantum.core.bus import BUS, publish_device_event
+from quantum.core.db import execute, execute_one, transaction
+from quantum.core.ids import correlation_id
+from quantum.core.bus import publish_device_event
 
 
 class DeviceState(str, Enum):
